@@ -1,0 +1,536 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0E1013">
+<title>NÚCLEO — Painel de Treino</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@500;600;700;800&family=Inter:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0E1013; --surface:#171A20; --surface2:#20242C; --surface3:#282D37;
+    --line:#2B303A; --line2:#363C48;
+    --txt:#F3F1EA; --muted:#8B929E; --muted2:#5B616D;
+    --amber:#F2B441; --amber-deep:#C88A1E; --amber-glow:rgba(242,180,65,.14);
+    --green:#5FD07A; --green-bg:rgba(95,208,122,.12);
+    --red:#F0564B; --red-bg:rgba(240,86,75,.12);
+    --disp:'Saira Condensed',system-ui,sans-serif;
+    --body:'Inter',system-ui,sans-serif;
+    --mono:'Space Mono',ui-monospace,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--txt);font-family:var(--body);}
+  body{padding-bottom:88px;-webkit-font-smoothing:antialiased;overscroll-behavior-y:none;}
+  @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important;}}
+
+  /* ---------- HEADER ---------- */
+  header.top{position:sticky;top:0;z-index:40;background:linear-gradient(180deg,#0E1013 70%,rgba(14,16,19,.92));border-bottom:1px solid var(--line);padding:14px 16px 0;}
+  .brand{display:flex;align-items:center;gap:10px;}
+  .core{width:26px;height:26px;flex:0 0 auto;position:relative;}
+  .core::before,.core::after{content:"";position:absolute;inset:0;border-radius:50%;border:2px solid var(--amber);}
+  .core::after{inset:7px;background:var(--amber);border:none;box-shadow:0 0 10px var(--amber-glow);}
+  .brand h1{font-family:var(--disp);font-weight:800;font-size:24px;letter-spacing:.14em;margin:0;line-height:1;}
+  .brand .tag{font-size:10px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-top:3px;}
+  .brand .right{margin-left:auto;text-align:right;}
+  .brand .who{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.06em;color:var(--txt);}
+  .brand .goal{font-size:9.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--amber);font-weight:600;}
+
+  /* week rail */
+  .weeks{display:flex;gap:6px;overflow-x:auto;padding:12px 0 12px;scrollbar-width:none;}
+  .weeks::-webkit-scrollbar{display:none;}
+  .wk{flex:0 0 auto;min-width:52px;padding:7px 4px 6px;border:1px solid var(--line2);border-radius:10px;background:var(--surface);text-align:center;cursor:pointer;transition:.15s;}
+  .wk .n{font-family:var(--disp);font-weight:700;font-size:18px;line-height:1;letter-spacing:.04em;color:var(--txt);}
+  .wk .l{font-size:8px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);font-weight:600;margin-top:2px;}
+  .wk.active{border-color:var(--amber);background:var(--amber-glow);}
+  .wk.active .n{color:var(--amber);}
+  .wk.active .l{color:var(--amber);}
+  .wk.deload .l{color:var(--red);}
+  .wk.deload.active{border-color:var(--red);background:var(--red-bg);}
+  .wk.deload.active .n,.wk.deload.active .l{color:var(--red);}
+
+  /* ---------- DAY TABS ---------- */
+  .daytabs{display:flex;gap:6px;overflow-x:auto;padding:2px 16px 14px;scrollbar-width:none;background:var(--bg);position:sticky;top:0;z-index:30;}
+  .daytabs::-webkit-scrollbar{display:none;}
+  .dt{flex:0 0 auto;padding:9px 14px;border-radius:999px;background:var(--surface2);border:1px solid var(--line);font-family:var(--disp);font-weight:600;font-size:14px;letter-spacing:.06em;color:var(--muted);cursor:pointer;white-space:nowrap;transition:.15s;}
+  .dt .badge{font-size:10px;color:var(--muted2);display:block;letter-spacing:.05em;font-weight:500;font-family:var(--body);text-transform:uppercase;margin-top:1px;}
+  .dt.active{background:var(--txt);color:#0E1013;border-color:var(--txt);}
+  .dt.active .badge{color:#3a3a3a;}
+
+  main{padding:0 14px;max-width:640px;margin:0 auto;}
+
+  /* deload banner */
+  .deload-banner{display:none;margin:2px 0 14px;padding:11px 13px;border:1px solid var(--red);background:var(--red-bg);border-radius:12px;font-size:12.5px;line-height:1.45;}
+  .deload-banner b{color:var(--red);font-family:var(--disp);letter-spacing:.05em;font-weight:700;}
+  body.is-deload .deload-banner{display:block;}
+
+  /* warmup */
+  .warmup{display:flex;gap:9px;align-items:flex-start;padding:11px 13px;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--amber);border-radius:10px;margin-bottom:12px;font-size:12px;line-height:1.45;color:var(--muted);}
+  .warmup .k{font-family:var(--disp);font-weight:700;letter-spacing:.08em;color:var(--amber);text-transform:uppercase;font-size:11px;flex:0 0 auto;padding-top:1px;}
+
+  .dayhead{display:flex;align-items:baseline;gap:10px;margin:4px 2px 12px;}
+  .dayhead h2{font-family:var(--disp);font-weight:800;font-size:26px;letter-spacing:.03em;margin:0;line-height:1;}
+  .dayhead .sub{font-size:11px;color:var(--muted);letter-spacing:.04em;}
+  .copyprev{margin-left:auto;font-family:var(--body);font-size:10.5px;font-weight:600;letter-spacing:.03em;color:var(--amber);background:var(--amber-glow);border:1px solid var(--amber-deep);padding:6px 9px;border-radius:8px;cursor:pointer;white-space:nowrap;}
+  .copyprev:active{transform:scale(.96);}
+
+  /* exercise card */
+  .ex{background:var(--surface);border:1px solid var(--line);border-radius:14px;margin-bottom:11px;overflow:hidden;}
+  .ex-top{display:flex;gap:11px;padding:13px 13px 11px;align-items:flex-start;}
+  .ex-num{font-family:var(--disp);font-weight:800;font-size:16px;color:var(--amber);width:20px;flex:0 0 auto;line-height:1.3;letter-spacing:.02em;}
+  .ex-name{flex:1;min-width:0;}
+  .ex-name .n{font-weight:600;font-size:14.5px;line-height:1.25;letter-spacing:.01em;}
+  .ex-name .alt{font-size:11px;color:var(--muted2);margin-top:2px;}
+  .ex-spec{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px;}
+  .chip{font-family:var(--mono);font-size:10.5px;padding:3px 7px;border-radius:6px;background:var(--surface2);color:var(--muted);border:1px solid var(--line);letter-spacing:-.02em;}
+  .chip b{color:var(--txt);font-weight:700;}
+  .chip.rir{color:var(--amber);border-color:var(--amber-deep);}
+  .ex-obs{padding:0 13px 11px;font-size:11.5px;color:var(--muted);line-height:1.4;display:flex;gap:7px;}
+  .ex-obs .i{color:var(--amber);flex:0 0 auto;font-weight:700;}
+
+  /* sets grid */
+  .sets{border-top:1px solid var(--line);}
+  .set-labels{display:grid;grid-template-columns:34px 1fr 1fr 1fr;gap:0;padding:8px 13px 3px;}
+  .set-labels span{font-size:9px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2);font-weight:600;text-align:center;}
+  .set-labels span:first-child{text-align:left;}
+  .set-row{display:grid;grid-template-columns:34px 1fr 1fr 1fr;gap:6px;padding:4px 13px;align-items:center;}
+  .set-row .sn{font-family:var(--mono);font-size:12px;color:var(--muted);font-weight:700;}
+  .set-row input{width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:8px;color:var(--txt);font-family:var(--mono);font-size:15px;font-weight:700;text-align:center;padding:9px 2px;min-height:40px;outline:none;transition:.12s;}
+  .set-row input:focus{border-color:var(--amber);background:var(--surface3);}
+  .set-row input::placeholder{color:var(--muted2);font-weight:400;font-size:12px;}
+  .set-row input.filled{border-color:var(--line2);}
+
+  /* status pill */
+  .ex-status{margin:8px 13px 13px;padding:9px 11px;border-radius:9px;font-size:11.5px;line-height:1.35;display:flex;gap:8px;align-items:center;background:var(--surface2);border:1px solid var(--line);color:var(--muted);}
+  .ex-status .dot{width:8px;height:8px;border-radius:50%;flex:0 0 auto;background:var(--muted2);}
+  .ex-status .txt b{font-family:var(--disp);letter-spacing:.04em;font-weight:700;}
+  .ex-status.go{background:var(--green-bg);border-color:var(--green);color:#bfeecb;}
+  .ex-status.go .dot{background:var(--green);box-shadow:0 0 8px var(--green);}
+  .ex-status.go b{color:var(--green);}
+  .ex-status.rep{background:var(--amber-glow);border-color:var(--amber-deep);color:#f0dcae;}
+  .ex-status.rep .dot{background:var(--amber);box-shadow:0 0 8px var(--amber);}
+  .ex-status.rep b{color:var(--amber);}
+
+  /* ---------- VOLUME VIEW ---------- */
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:15px;margin-bottom:12px;}
+  .card h3{font-family:var(--disp);font-weight:700;font-size:18px;letter-spacing:.05em;margin:0 0 12px;text-transform:uppercase;}
+  .card h3 .a{color:var(--amber);}
+  .vtable{width:100%;border-collapse:collapse;font-size:13px;}
+  .vtable th{font-size:9px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted2);font-weight:600;text-align:right;padding:0 0 9px;}
+  .vtable th:first-child{text-align:left;}
+  .vtable td{padding:9px 0;border-top:1px solid var(--line);text-align:right;font-family:var(--mono);font-weight:700;font-size:14px;}
+  .vtable td:first-child{text-align:left;font-family:var(--body);font-weight:500;font-size:13.5px;}
+  .vtable .lm{font-size:9.5px;padding:2px 6px;border-radius:5px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);letter-spacing:.03em;}
+  .vtable .lm.mav{color:var(--amber);border-color:var(--amber-deep);}
+  .prio td:first-child::after{content:" ●";color:var(--amber);font-size:9px;vertical-align:middle;}
+  .measures{display:grid;grid-template-columns:1fr 1fr;gap:9px;}
+  .mfield label{display:block;font-size:9.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);font-weight:600;margin-bottom:5px;}
+  .mfield input{width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:9px;color:var(--txt);font-family:var(--mono);font-size:16px;font-weight:700;padding:11px;outline:none;text-align:center;}
+  .mfield input:focus{border-color:var(--amber);}
+  .hint{font-size:11px;color:var(--muted2);line-height:1.45;margin-top:10px;}
+
+  /* ---------- GUIA VIEW ---------- */
+  .guide h4{font-family:var(--disp);font-weight:700;font-size:15px;letter-spacing:.05em;color:var(--amber);text-transform:uppercase;margin:0 0 8px;}
+  .guide p{font-size:13px;line-height:1.55;color:var(--txt);margin:0 0 10px;}
+  .guide .lead{color:var(--muted);}
+  .steps{counter-reset:s;padding:0;margin:6px 0 0;list-style:none;}
+  .steps li{counter-increment:s;position:relative;padding:0 0 12px 34px;font-size:13px;line-height:1.5;color:var(--txt);}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:-1px;width:24px;height:24px;border-radius:7px;background:var(--amber-glow);border:1px solid var(--amber-deep);color:var(--amber);font-family:var(--disp);font-weight:700;font-size:13px;display:flex;align-items:center;justify-content:center;}
+  .steps li b{color:var(--amber);font-weight:600;}
+  .flag{display:flex;gap:10px;padding:11px 12px;border-radius:10px;margin-bottom:9px;font-size:12.5px;line-height:1.45;}
+  .flag.g{background:var(--green-bg);border:1px solid var(--green);}
+  .flag.r{background:var(--red-bg);border:1px solid var(--red);}
+  .flag .h{font-family:var(--disp);font-weight:700;letter-spacing:.05em;flex:0 0 auto;text-transform:uppercase;font-size:12px;}
+  .flag.g .h{color:var(--green);} .flag.r .h{color:var(--red);}
+  .reco{display:flex;gap:11px;padding:11px 0;border-top:1px solid var(--line);font-size:12.5px;line-height:1.45;}
+  .reco:first-of-type{border-top:none;}
+  .reco .ic{font-size:18px;flex:0 0 auto;line-height:1.2;}
+  .reco b{color:var(--amber);}
+
+  /* ---------- BOTTOM NAV ---------- */
+  nav.bottom{position:fixed;bottom:0;left:0;right:0;z-index:50;background:rgba(20,23,28,.94);backdrop-filter:blur(12px);border-top:1px solid var(--line2);display:flex;padding:9px 0 max(9px,env(safe-area-inset-bottom));}
+  nav.bottom button{flex:1;background:none;border:none;color:var(--muted2);font-family:var(--disp);font-weight:600;font-size:12px;letter-spacing:.09em;text-transform:uppercase;cursor:pointer;padding:5px 0;display:flex;flex-direction:column;align-items:center;gap:4px;transition:.15s;}
+  nav.bottom button .ico{font-size:18px;line-height:1;}
+  nav.bottom button.active{color:var(--amber);}
+
+  .view{display:none;animation:fade .22s ease;}
+  .view.active{display:block;}
+  @keyframes fade{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+  .foot{text-align:center;font-size:10px;color:var(--muted2);letter-spacing:.06em;padding:18px 0 8px;line-height:1.6;}
+  .saved-flash{position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--surface3);border:1px solid var(--green);color:var(--green);font-family:var(--disp);font-weight:700;letter-spacing:.06em;font-size:12px;padding:8px 16px;border-radius:999px;opacity:0;pointer-events:none;transition:.25s;z-index:60;text-transform:uppercase;}
+  .saved-flash.show{opacity:1;transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="core"></div>
+    <div>
+      <h1>NÚCLEO</h1>
+      <div class="tag">Consultor de Treino</div>
+    </div>
+    <div class="right">
+      <div class="who">João V.</div>
+      <div class="goal">Hipertrofia · 5 dias</div>
+    </div>
+  </div>
+  <div class="weeks" id="weeks"></div>
+</header>
+
+<div class="daytabs" id="daytabs"></div>
+
+<main>
+  <!-- TREINO -->
+  <section class="view active" id="v-treino">
+    <div class="deload-banner">
+      <b>Semana de deload.</b> Metade das séries, afasta 2–3 RIR da falha. É pra descarregar fadiga de propósito — não é semana perdida, é onde a adaptação fecha a conta.
+    </div>
+    <div id="dayContent"></div>
+  </section>
+
+  <!-- VOLUME -->
+  <section class="view" id="v-volume">
+    <div class="card">
+      <h3>Peso & <span class="a">Medidas</span></h3>
+      <div class="measures" id="measures"></div>
+      <p class="hint">Peso corporal toda semana (busca subir devagar, ~1–2%/mês). Medidas a cada 3–4 semanas — a <b>cintura</b> te diz se o ganho tá limpo. Trocam por semana; ficam salvas.</p>
+    </div>
+    <div class="card">
+      <h3>Volume <span class="a">Semanal</span></h3>
+      <table class="vtable">
+        <thead><tr><th>Grupo</th><th>Séries/sem</th><th>Freq</th><th>Alvo</th></tr></thead>
+        <tbody id="voltbody"></tbody>
+      </table>
+      <p class="hint">Ponto de partida (semana 1). <b>+1 série/semana</b> nos prioritários (peito, quadríceps, braço) enquanto a recuperação estiver verde. Perna começa modesta de propósito — teu futebol e tênis já somam estímulo de perna.</p>
+    </div>
+  </section>
+
+  <!-- GUIA -->
+  <section class="view guide" id="v-guia">
+    <div class="card">
+      <h3>Como <span class="a">Progredir</span></h3>
+      <p class="lead">Progressão nunca é "aumenta quando der". Hierarquia fixa: reps → carga → séries.</p>
+      <ol class="steps">
+        <li>Fica na faixa de reps <b>mantendo o RIR-alvo</b>. A cada treino, tenta <b>+1 rep</b> em quantas séries conseguir.</li>
+        <li>Bateu o <b>topo da faixa em todas as séries</b> no RIR-alvo? Próximo treino <b>sobe a carga</b> e as reps voltam pro piso da faixa.</li>
+        <li><b>Séries</b> é alavanca de semana: +1/semana nos prioritários, só com recuperação verde.</li>
+      </ol>
+      <p class="hint" style="margin-top:14px">Incrementos: isolado/pequeno <b>+1–2,5kg</b> · composto superior <b>+2,5kg</b> · composto de perna <b>+2,5–5kg</b>.</p>
+    </div>
+    <div class="card">
+      <h3>Sinais de <span class="a">Recuperação</span></h3>
+      <div class="flag g"><span class="h">Verde</span><span>Progrediu carga/reps · dor já passou antes do próximo treino do grupo · sono e articulações ok · disposição mantida → <b style="color:var(--green)">pode adicionar série</b>.</span></div>
+      <div class="flag r"><span class="h">Vermelho</span><span>Reps/carga travando com bom esforço · dor que não limpa · queda de desempenho · articulação incomodando · sono/motivação despencando → <b style="color:var(--red)">segura volume ou entra em deload</b>.</span></div>
+      <p class="hint">Semana ruim (dormiu mal / estresse)? <b>Mantém o RIR-alvo</b> — o peso do dia sai mais leve e tá certo. E se apertar de vez: <b>corta o Dia E (Prioritário) primeiro</b>.</p>
+    </div>
+    <div class="card">
+      <h3>Destrava o <span class="a">Resultado</span></h3>
+      <div class="reco"><span class="ic">💧</span><span><b>Água — teu upgrade nº 1.</b> Sai do zero pra 2,5–3 L/dia, mais nos dias de jogo. Pump, força e vascularização dependem disso.</span></div>
+      <div class="reco"><span class="ic">😴</span><span><b>Sono.</b> Puxa de 6h pra 7–8h. É onde o músculo é construído — rende mais que qualquer série extra.</span></div>
+      <div class="reco"><span class="ic">🍗</span><span><b>Proteína</b> não-negociável em cada refeição. Volta a seguir o plano da nutri. Comida é 50% do jogo.</span></div>
+      <div class="reco"><span class="ic">🔁</span><span><b>Consistência > perfeição.</b> O que te fez largar antes foi rotina. Trava os 5 dias como compromisso fixo.</span></div>
+      <div class="reco"><span class="ic">📈</span><span><b>Registra tudo.</b> Carga, reps e RIR de cada série — é assim que a gente calibra teu próximo bloco.</span></div>
+    </div>
+  </section>
+</main>
+
+<div class="saved-flash" id="flash">✓ Salvo</div>
+
+<nav class="bottom">
+  <button data-view="treino" class="active"><span class="ico">▦</span>Treino</button>
+  <button data-view="volume"><span class="ico">▤</span>Volume</button>
+  <button data-view="guia"><span class="ico">◆</span>Guia</button>
+</nav>
+
+<script>
+"use strict";
+
+/* ================= PROGRAMA ================= */
+const PROGRAM = {
+  meta:{weeks:6, deloadWeek:6},
+  volume:[
+    ["Peito",15,"3x","MAV",1],["Costas",14,"2x","MAV",0],
+    ["Deltoide lateral",10,"3x","MAV",0],["Deltoide posterior",6,"2x","MEV–MAV",0],
+    ["Bíceps",10,"3x","MAV",1],["Tríceps",9,"3x","MEV–MAV",0],
+    ["Quadríceps",10,"2x","MEV–MAV",1],["Posterior de coxa",10,"2x","MAV",0],
+    ["Panturrilha",6,"2x","MEV",0],["Abdômen",6,"2x","—",0]
+  ],
+  days:[
+    {id:"A", name:"Upper A", sub:"Peito · Costas · Ombro · Braço",
+     warm:"2–3 séries em rampa no 1º exercício (~50/70/85% da carga), longe da falha. Não contam no volume.",
+     ex:[
+      {n:"Supino inclinado halter",alt:"máq. inclinada",sets:3,lo:6,hi:10,rir:"2",rt:2,rest:"2–3min",tut:"exc. 2–3s, alonga embaixo",obs:"Escápula retraída, sem estufar a lombar.",inc:"+2,5kg"},
+      {n:"Remada curvada barra",alt:"máq. remada",sets:3,lo:8,hi:12,rir:"2",rt:2,rest:"2min",tut:"controla a volta",obs:"Puxa com o cotovelo, não com o bíceps.",inc:"+2,5kg"},
+      {n:"Supino reto máquina",alt:"halter",sets:3,lo:8,hi:12,rir:"1–2",rt:2,rest:"2min",tut:"2s descendo",obs:"Amplitude cheia, sente o peito.",inc:"+2,5kg"},
+      {n:"Puxada aberta pronada",alt:"barra fixa",sets:3,lo:8,hi:12,rir:"1–2",rt:2,rest:"2min",tut:"segura 1s embaixo",obs:"Leva ao peito, nunca atrás da nuca.",inc:"+2,5kg"},
+      {n:"Elevação lateral halter",alt:"",sets:3,lo:12,hi:20,rir:"0–1",rt:1,rest:"60–90s",tut:"sem balanço",obs:"Sobe até a linha do ombro.",inc:"+1–2,5kg"},
+      {n:"Rosca direta barra",alt:"",sets:2,lo:8,hi:12,rir:"1",rt:1,rest:"90s",tut:"controla a negativa",obs:"Cotovelo fixo ao lado do corpo.",inc:"+1–2,5kg"},
+      {n:"Tríceps corda (pulley)",alt:"",sets:2,lo:10,hi:15,rir:"0–1",rt:1,rest:"60–90s",tut:"abre a corda no fim",obs:"Cotovelo colado ao tronco.",inc:"+1–2,5kg"}
+     ]},
+    {id:"B", name:"Lower A", sub:"Ênfase quadríceps",
+     warm:"Rampa no leg/hack + 1 série de mobilidade de quadril (tu senta o dia todo, vale a pena).",
+     ex:[
+      {n:"Leg press ou Hack squat",alt:"",sets:4,lo:8,hi:12,rir:"2",rt:2,rest:"2–3min",tut:"2–3s descendo, amplitude cheia",obs:"Pés na largura que NÃO fecha teu joelho (ponta levemente pra fora).",inc:"+2,5–5kg"},
+      {n:"Cadeira extensora",alt:"",sets:3,lo:12,hi:15,rir:"0–1",rt:1,rest:"90s",tut:"pausa 1s no topo",obs:"Amigável pro joelho — foca o quadríceps.",inc:"+2,5kg"},
+      {n:"Mesa flexora deitado",alt:"",sets:3,lo:10,hi:15,rir:"1",rt:1,rest:"90s",tut:"controla a volta",obs:"Quadril colado no banco.",inc:"+2,5kg"},
+      {n:"Panturrilha em pé",alt:"",sets:3,lo:10,hi:15,rir:"0–1",rt:1,rest:"60–90s",tut:"pausa 1–2s embaixo (alongado)",obs:"Amplitude total, sem quicar.",inc:"+2,5kg"},
+      {n:"Abdominal (prancha / elevação de pernas)",alt:"",sets:3,lo:null,hi:null,rir:"—",rt:null,rest:"60s",tut:"",obs:"Falha controlada.",inc:""}
+     ]},
+    {id:"C", name:"Upper B", sub:"Ênfase costas · ombro · ângulos novos",
+     warm:"Rampa na 1ª puxada.",
+     ex:[
+      {n:"Puxada pegada neutra",alt:"remada máquina",sets:3,lo:8,hi:12,rir:"2",rt:2,rest:"2min",tut:"1s contraído",obs:"Puxa o cotovelo pra baixo e pra trás.",inc:"+2,5kg"},
+      {n:"Supino inclinado máquina/Smith",alt:"",sets:3,lo:8,hi:12,rir:"2",rt:2,rest:"2min",tut:"2–3s descendo",obs:"Foco no peito superior (teu atrasado).",inc:"+2,5kg"},
+      {n:"Remada unilateral halter (serrote)",alt:"",sets:3,lo:8,hi:12,rir:"1–2",rt:2,rest:"90s",tut:"amplitude cheia",obs:"Começa e termina pelo lado do trapézio MENOR (esq.) e iguala as reps — corrige a assimetria.",inc:"+2,5kg"},
+      {n:"Puxada braço reto / pullover cabo",alt:"",sets:2,lo:12,hi:15,rir:"0–1",rt:1,rest:"90s",tut:"sente o alongamento do dorsal",obs:"Isola a largura das costas.",inc:"+2,5kg"},
+      {n:"Crucifixo cabo ou peck deck",alt:"",sets:3,lo:12,hi:15,rir:"0–1",rt:1,rest:"90s",tut:"pausa alongado",obs:"Estica bem o peito na volta.",inc:"+2,5kg"},
+      {n:"Elevação lateral no cabo",alt:"",sets:3,lo:12,hi:20,rir:"0–1",rt:1,rest:"60–90s",tut:"tensão contínua",obs:"",inc:"+1–2,5kg"},
+      {n:"Face pull / crucifixo inverso",alt:"",sets:3,lo:15,hi:20,rir:"0–1",rt:1,rest:"60s",tut:"segura atrás 1s",obs:"Saúde do ombro + postura (tu senta muito).",inc:"+1–2,5kg"},
+      {n:"Rosca inclinada halter",alt:"",sets:2,lo:8,hi:12,rir:"1",rt:1,rest:"90s",tut:"deixa o braço alongar atrás",obs:"Posição alongada = ótimo pro bíceps.",inc:"+1–2,5kg"},
+      {n:"Tríceps francês / overhead",alt:"",sets:2,lo:10,hi:15,rir:"0–1",rt:1,rest:"90s",tut:"alonga a cabeça longa",obs:"Cotovelo apontado pra cima.",inc:"+1–2,5kg"}
+     ]},
+    {id:"D", name:"Lower B", sub:"Ênfase posterior · glúteo",
+     warm:"Rampa no RDL com barra leve, focando o alongamento do posterior.",
+     ex:[
+      {n:"Levantamento terra romeno (RDL)",alt:"",sets:4,lo:8,hi:12,rir:"2",rt:2,rest:"2–3min",tut:"3s descendo, alonga",obs:"Joelho leve mole, empurra o quadril pra trás, lombar neutra.",inc:"+2,5–5kg"},
+      {n:"Cadeira flexora sentada",alt:"",sets:3,lo:10,hi:15,rir:"0–1",rt:1,rest:"90s",tut:"pausa 1s contraído",obs:"Posterior em posição alongada.",inc:"+2,5kg"},
+      {n:"Afundo búlgaro halter",alt:"",sets:3,lo:8,hi:12,rir:"1–2",rt:2,rest:"90s",tut:"desce controlado",obs:"Por perna. Unilateral — ajuda equilíbrio e glúteo.",inc:"+2,5kg"},
+      {n:"Cadeira abdutora / glúteo no cabo",alt:"",sets:2,lo:15,hi:20,rir:"0–1",rt:1,rest:"60s",tut:"aperta no topo",obs:"Opcional, pro glúteo.",inc:"+2,5kg"},
+      {n:"Panturrilha sentado",alt:"",sets:3,lo:12,hi:20,rir:"0–1",rt:1,rest:"60s",tut:"pausa alongado",obs:"Complementa a de pé.",inc:"+2,5kg"},
+      {n:"Abdominal (variação diferente do Dia B)",alt:"",sets:3,lo:null,hi:null,rir:"—",rt:null,rest:"60s",tut:"",obs:"Falha controlada.",inc:""}
+     ]},
+    {id:"E", name:"Prioritário", sub:"Peito · braço · ombro — pump, baixa fadiga",
+     warm:"Leve, 1 série no 1º exercício. Esse dia é pra bombear os prioritários — é o 1º a sair se a recuperação apertar.",
+     ex:[
+      {n:"Crossover / crucifixo no cabo",alt:"",sets:3,lo:12,hi:20,rir:"0–1",rt:1,rest:"90s",tut:"pausa alongado",obs:"Peito esticado = muito estímulo, pouca fadiga.",inc:"+1–2,5kg"},
+      {n:"Elevação lateral (drop na última)",alt:"",sets:4,lo:12,hi:20,rir:"0",rt:0,rest:"60s",tut:"sem balanço",obs:"Teu ombro largo pede laterais fortes — leva perto da falha.",inc:"+1–2,5kg"},
+      {n:"Crucifixo inverso / reverse peck",alt:"",sets:3,lo:15,hi:20,rir:"0–1",rt:1,rest:"60s",tut:"segura 1s",obs:"Equilíbrio de ombro.",inc:"+1–2,5kg"},
+      {n:"Rosca scott / preacher",alt:"",sets:3,lo:8,hi:12,rir:"0–1",rt:1,rest:"90s",tut:"negativa 2s",obs:"Bíceps em alongamento.",inc:"+1–2,5kg"},
+      {n:"Rosca martelo",alt:"",sets:3,lo:10,hi:15,rir:"0–1",rt:1,rest:"60–90s",tut:"controlado",obs:"Pega braquial/antebraço — dá grossura ao braço.",inc:"+1–2,5kg"},
+      {n:"Tríceps testa / overhead no cabo",alt:"",sets:3,lo:10,hi:15,rir:"0–1",rt:1,rest:"90s",tut:"alonga bem",obs:"Cabeça longa = volume do braço.",inc:"+1–2,5kg"},
+      {n:"Tríceps pushdown corda",alt:"",sets:2,lo:12,hi:20,rir:"0",rt:0,rest:"60s",tut:"abre no fim",obs:"Finaliza no pump.",inc:"+1–2,5kg"}
+     ]}
+  ]
+};
+
+/* ================= ESTADO ================= */
+const LS_KEY="nucleo_log_v1";
+let store = loadStore();
+let curWeek = store.curWeek || 1;
+let curDay = "A";
+
+function loadStore(){
+  try{const r=localStorage.getItem(LS_KEY);return r?JSON.parse(r):{log:{},meas:{},curWeek:1};}
+  catch(e){return {log:{},meas:{},curWeek:1};}
+}
+let saveT=null;
+function persist(){
+  store.curWeek=curWeek;
+  try{localStorage.setItem(LS_KEY,JSON.stringify(store));}catch(e){}
+  clearTimeout(saveT);
+  const f=document.getElementById("flash");
+  f.classList.add("show");
+  saveT=setTimeout(()=>f.classList.remove("show"),1100);
+}
+function logKey(w,d,ei){return w+"|"+d+"|"+ei;}
+function getSets(w,d,ei,count){
+  const k=logKey(w,d,ei);
+  if(!store.log[k]) store.log[k]=Array.from({length:count},()=>({kg:"",reps:"",rir:""}));
+  // ensure length
+  while(store.log[k].length<count) store.log[k].push({kg:"",reps:"",rir:""});
+  return store.log[k];
+}
+
+/* ================= RENDER: WEEKS ================= */
+function renderWeeks(){
+  const el=document.getElementById("weeks"); el.innerHTML="";
+  for(let w=1;w<=PROGRAM.meta.weeks;w++){
+    const dl=w===PROGRAM.meta.deloadWeek;
+    const d=document.createElement("div");
+    d.className="wk"+(w===curWeek?" active":"")+(dl?" deload":"");
+    d.innerHTML='<div class="n">'+w+'</div><div class="l">'+(dl?"Deload":"Sem")+'</div>';
+    d.onclick=()=>{curWeek=w;persist();syncDeload();renderWeeks();renderDay();renderMeasures();};
+    el.appendChild(d);
+  }
+}
+function syncDeload(){
+  document.body.classList.toggle("is-deload", curWeek===PROGRAM.meta.deloadWeek);
+}
+
+/* ================= RENDER: DAY TABS ================= */
+function renderTabs(){
+  const el=document.getElementById("daytabs"); el.innerHTML="";
+  PROGRAM.days.forEach(day=>{
+    const b=document.createElement("div");
+    b.className="dt"+(day.id===curDay?" active":"");
+    b.innerHTML=day.name+'<span class="badge">Dia '+day.id+'</span>';
+    b.onclick=()=>{curDay=day.id;renderTabs();renderDay();window.scrollTo({top:0,behavior:"smooth"});};
+    el.appendChild(b);
+  });
+}
+
+/* ================= RENDER: DAY CONTENT ================= */
+function renderDay(){
+  const day=PROGRAM.days.find(d=>d.id===curDay);
+  const host=document.getElementById("dayContent");
+  let h="";
+  h+='<div class="dayhead"><h2>'+day.name+'</h2><span class="sub">'+day.sub+'</span>';
+  if(curWeek>1) h+='<button class="copyprev" id="copyPrev">↧ Semana '+(curWeek-1)+'</button>';
+  h+='</div>';
+  h+='<div class="warmup"><span class="k">Aquec.</span><span>'+day.warm+'</span></div>';
+
+  day.ex.forEach((ex,ei)=>{
+    h+='<div class="ex" data-ei="'+ei+'">';
+    h+='<div class="ex-top"><div class="ex-num">'+(ei+1)+'</div><div class="ex-name"><div class="n">'+ex.n+'</div>';
+    if(ex.alt) h+='<div class="alt">alt.: '+ex.alt+'</div>';
+    h+='<div class="ex-spec">';
+    if(ex.lo!==null) h+='<span class="chip"><b>'+ex.sets+'</b>×'+ex.lo+'–'+ex.hi+'</span>';
+    else h+='<span class="chip"><b>'+ex.sets+'</b>× falha</span>';
+    h+='<span class="chip rir">RIR '+ex.rir+'</span>';
+    h+='<span class="chip">⏱ '+ex.rest+'</span>';
+    if(ex.inc) h+='<span class="chip">↑ '+ex.inc+'</span>';
+    h+='</div></div></div>';
+    if(ex.obs) h+='<div class="ex-obs"><span class="i">›</span><span>'+ex.obs+(ex.tut?' <span style="color:var(--muted2)">· '+ex.tut+'</span>':'')+'</span></div>';
+
+    // sets
+    const sets=getSets(curWeek,day.id,ei,ex.sets);
+    h+='<div class="sets"><div class="set-labels"><span>Sér</span><span>Carga kg</span><span>Reps</span><span>RIR</span></div>';
+    for(let s=0;s<ex.sets;s++){
+      const v=sets[s];
+      const repPh = ex.lo!==null ? (ex.lo+"–"+ex.hi) : "reps";
+      h+='<div class="set-row"><span class="sn">'+(s+1)+'</span>'+
+         inp(ei,s,"kg",v.kg,"kg")+
+         inp(ei,s,"reps",v.reps,repPh)+
+         (ex.rt!==null?inp(ei,s,"rir",v.rir,ex.rir):'<input disabled placeholder="—" style="opacity:.4">')+
+         '</div>';
+    }
+    h+='</div>';
+    h+='<div class="ex-status" id="st-'+ei+'"><span class="dot"></span><span class="txt">Registre as séries</span></div>';
+    h+='</div>';
+  });
+  host.innerHTML=h;
+
+  // wire inputs
+  host.querySelectorAll("input[data-ei]").forEach(inpEl=>{
+    if(inpEl.disabled) return;
+    inpEl.addEventListener("input",onInput);
+    if(inpEl.value) inpEl.classList.add("filled");
+  });
+  const cp=document.getElementById("copyPrev");
+  if(cp) cp.onclick=copyPrevWeek;
+
+  day.ex.forEach((ex,ei)=>computeStatus(ei));
+}
+function inp(ei,s,field,val,ph){
+  const mode = field==="kg" ? 'inputmode="decimal"' : 'inputmode="numeric"';
+  return '<input '+mode+' data-ei="'+ei+'" data-s="'+s+'" data-f="'+field+'" value="'+(val||"")+'" placeholder="'+ph+'">';
+}
+function onInput(e){
+  const t=e.target, ei=+t.dataset.ei, s=+t.dataset.s, f=t.dataset.f;
+  const day=PROGRAM.days.find(d=>d.id===curDay);
+  const sets=getSets(curWeek,day.id,ei,day.ex[ei].sets);
+  sets[s][f]=t.value;
+  t.classList.toggle("filled",!!t.value);
+  computeStatus(ei);
+  persist();
+}
+
+/* ================= ALGORITMO DE PROGRESSÃO ================= */
+function computeStatus(ei){
+  const day=PROGRAM.days.find(d=>d.id===curDay);
+  const ex=day.ex[ei];
+  const el=document.getElementById("st-"+ei);
+  if(!el) return;
+  el.className="ex-status"; // reset
+
+  if(ex.lo===null){ // abdominal / falha
+    el.querySelector(".txt").innerHTML="Sem progressão de carga — vai na falha controlada.";
+    return;
+  }
+  const sets=getSets(curWeek,day.id,ei,ex.sets);
+  const filled=sets.filter(x=>x.reps!=="").length;
+  if(filled<ex.sets){
+    el.querySelector(".txt").innerHTML="Registre as "+ex.sets+" séries pra ver o próximo passo";
+    return;
+  }
+  const allTop=sets.every(x=>Number(x.reps)>=ex.hi);
+  const allRir=ex.rt===null?true:sets.every(x=>x.rir!==""&&Number(x.rir)<=ex.rt);
+
+  if(allTop&&allRir){
+    el.classList.add("go");
+    el.querySelector(".txt").innerHTML="<b>Subir carga</b> ("+ex.inc+") no próximo treino — reps voltam pro piso ("+ex.lo+").";
+  }else{
+    el.classList.add("rep");
+    el.querySelector(".txt").innerHTML="<b>+1 rep</b> onde der no próximo treino, mantendo RIR ≥ alvo.";
+  }
+}
+
+/* ================= COPIAR SEMANA ANTERIOR ================= */
+function copyPrevWeek(){
+  const day=PROGRAM.days.find(d=>d.id===curDay);
+  let changed=false;
+  day.ex.forEach((ex,ei)=>{
+    const prev=store.log[logKey(curWeek-1,day.id,ei)];
+    if(!prev) return;
+    const cur=getSets(curWeek,day.id,ei,ex.sets);
+    cur.forEach((s,i)=>{
+      if(prev[i]&&s.kg===""&&prev[i].kg!==""){s.kg=prev[i].kg;changed=true;}
+    });
+  });
+  if(changed){persist();renderDay();}
+}
+
+/* ================= VOLUME + MEDIDAS ================= */
+function renderVolume(){
+  const b=document.getElementById("voltbody"); b.innerHTML="";
+  PROGRAM.volume.forEach(row=>{
+    const [g,s,f,lm,prio]=row;
+    const cls = lm.indexOf("MAV")>=0?"lm mav":"lm";
+    b.innerHTML+='<tr'+(prio?' class="prio"':'')+'><td>'+g+'</td><td>'+s+'</td><td>'+f+'</td><td><span class="'+cls+'">'+lm+'</span></td></tr>';
+  });
+}
+const MEAS=[["peso","Peso (kg)"],["braco","Braço (cm)"],["peito","Peito (cm)"],["cintura","Cintura (cm)"],["coxa","Coxa (cm)"],["pant","Panturrilha (cm)"]];
+function renderMeasures(){
+  const host=document.getElementById("measures"); host.innerHTML="";
+  const mk="w"+curWeek;
+  if(!store.meas[mk]) store.meas[mk]={};
+  MEAS.forEach(([k,label])=>{
+    const val=store.meas[mk][k]||"";
+    const d=document.createElement("div"); d.className="mfield";
+    d.innerHTML='<label>'+label+'</label><input inputmode="decimal" data-m="'+k+'" value="'+val+'" placeholder="—">';
+    host.appendChild(d);
+  });
+  host.querySelectorAll("input[data-m]").forEach(i=>{
+    i.addEventListener("input",e=>{
+      store.meas[mk][e.target.dataset.m]=e.target.value;persist();
+    });
+  });
+}
+
+/* ================= NAV ================= */
+document.querySelectorAll("nav.bottom button").forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll("nav.bottom button").forEach(b=>b.classList.remove("active"));
+    btn.classList.add("active");
+    const v=btn.dataset.view;
+    document.querySelectorAll(".view").forEach(s=>s.classList.remove("active"));
+    document.getElementById("v-"+v).classList.add("active");
+    // hide day tabs outside treino
+    document.getElementById("daytabs").style.display = v==="treino"?"flex":"none";
+    if(v==="volume") renderMeasures();
+    window.scrollTo({top:0,behavior:"smooth"});
+  };
+});
+
+/* ================= INIT ================= */
+renderWeeks();
+syncDeload();
+renderTabs();
+renderDay();
+renderVolume();
+renderMeasures();
+</script>
+</body>
+</html>
